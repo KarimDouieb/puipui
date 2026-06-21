@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 44 60% 96%;
+    --foreground: 150 20% 12%;
+    --card: 44 50% 99%;
+    --card-foreground: 150 20% 12%;
+    --popover: 44 50% 99%;
+    --popover-foreground: 150 20% 12%;
+    --primary: 151 56% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 44 70% 88%;
+    --secondary-foreground: 150 20% 12%;
+    --muted: 44 30% 90%;
+    --muted-foreground: 150 10% 45%;
+    --accent: 38 78% 56%;
+    --accent-foreground: 150 20% 12%;
+    --destructive: 14 78% 57%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 44 20% 85%;
+    --input: 44 20% 85%;
+    --ring: 151 56% 42%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes scan-line {
+  0% { top: 10%; }
+  100% { top: 86%; }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(440px) rotate(540deg); opacity: 0; }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(242, 96, 60, 0.45); }
+  100% { box-shadow: 0 0 0 22px rgba(242, 96, 60, 0); }
+}
+
+@keyframes sheet-up {
+  0% { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
