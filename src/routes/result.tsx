@@ -1,6 +1,8 @@
 import { BirdPhoto } from '@/components/BirdPhoto'
 import { getBird } from '@/data/birds'
 import { useAppStore } from '@/store/useAppStore'
+import { generateClient } from 'aws-amplify/data'
+import { Schema } from '../../amplify/data/resource'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
@@ -8,22 +10,33 @@ export const Route = createFileRoute('/result')({
   component: ResultPage,
 })
 
+const client = generateClient<Schema>()
+
 const CONFETTI_PIECES = Array.from({ length: 12 }, (_, i) => ({
   left: `${8 + i * 7.5}%`,
   color: ['#F7C948', '#2FA66B', '#F2603C', '#3DA5E8', '#E9A82F'][i % 5]!,
   delay: `${(i * 0.18).toFixed(2)}s`,
   duration: `${2.2 + (i % 4) * 0.4}s`,
   size: 8 + (i % 4) * 3,
+  round: i % 3 === 0,
 }))
 
 function ResultPage() {
   const navigate = useNavigate()
-  const { scanResult, addToCollection } = useAppStore()
+  const { scanResult, addToCollection, userId, username, locality } = useAppStore()
   const bird = getBird(scanResult ?? 'rougegorge')
 
   useEffect(() => {
-    if (scanResult) addToCollection(scanResult)
-  }, [scanResult, addToCollection])
+    if (!scanResult) return
+    addToCollection(scanResult)
+    client.models.Capture.create({
+      userId,
+      username: username || 'Anonyme',
+      birdId: scanResult,
+      locality,
+      capturedAt: new Date().toISOString(),
+    }).catch(console.error)
+  }, [scanResult]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div
@@ -32,16 +45,16 @@ function ResultPage() {
     >
       {/* Confetti */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {CONFETTI_PIECES.map((p, i) => (
+        {CONFETTI_PIECES.map((p) => (
           <div
-            key={i}
+            key={p.left}
             className="absolute top-0"
             style={{
               left: p.left,
               width: p.size,
               height: p.size,
               background: p.color,
-              borderRadius: i % 3 === 0 ? '50%' : 2,
+              borderRadius: p.round ? '50%' : 2,
               animation: `confetti-fall ${p.duration} linear infinite ${p.delay}`,
             }}
           />
